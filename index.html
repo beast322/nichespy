@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NicheSpy — Spy on Your YouTube Competitors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #0EA5E9;
+      --blue-dark: #0284C7;
+      --bg: #0A0A0F;
+      --bg2: #111118;
+      --border: #1E1E2E;
+      --white: #FFFFFF;
+      --gray: #8B8FA8;
+      --gray-dim: #3A3A4A;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* subtle grid bg */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(14,165,233,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14,165,233,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    * { position: relative; z-index: 1; }
+
+    /* NAV */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 48px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,10,15,0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--blue);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(14,165,233,0.4);
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.3px;
+    }
+
+    .nav-badge {
+      font-size: 13px;
+      color: var(--blue);
+      background: rgba(14,165,233,0.08);
+      border: 1px solid rgba(14,165,233,0.2);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    /* HERO */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 24px 80px;
+      max-width: 760px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      background: rgba(14,165,233,0.06);
+      border: 1px solid rgba(14,165,233,0.15);
+      padding: 8px 16px;
+      border-radius: 20px;
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--blue);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+      box-shadow: 0 0 6px var(--blue);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    h1 {
+      font-size: clamp(38px, 6vw, 62px);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -2px;
+      color: var(--white);
+      margin-bottom: 22px;
+    }
+
+    h1 span {
+      color: var(--blue);
+      text-shadow: 0 0 40px rgba(14,165,233,0.3);
+    }
+
+    .subtitle {
+      font-size: 17px;
+      color: var(--gray);
+      line-height: 1.65;
+      max-width: 500px;
+      margin: 0 auto 44px;
+      font-weight: 400;
+    }
+
+    /* EMAIL FORM */
+    .form-wrap {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto 20px;
+    }
+
+    .email-form {
+      display: flex;
+      gap: 10px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 12px;
+      padding: 6px 6px 6px 18px;
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .email-form:focus-within {
+      border-color: rgba(14,165,233,0.4);
+      box-shadow: 0 0 0 3px rgba(14,165,233,0.08);
+    }
+
+    .email-form input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      color: var(--white);
+      outline: none;
+      padding: 8px 0;
+    }
+
+    .email-form input::placeholder {
+      color: var(--gray-dim);
+    }
+
+    .email-form button {
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(14,165,233,0.3);
+    }
+
+    .email-form button:hover {
+      background: var(--blue-dark);
+      box-shadow: 0 0 28px rgba(14,165,233,0.5);
+    }
+
+    .email-form button:active {
+      transform: scale(0.98);
+    }
+
+    .form-note {
+      font-size: 13px;
+      color: var(--gray-dim);
+      margin-top: 14px;
+    }
+
+    /* SUCCESS */
+    .success-msg {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(22,163,74,0.08);
+      border: 1px solid rgba(22,163,74,0.25);
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: 15px;
+      color: #4ADE80;
+      font-weight: 500;
+    }
+
+    .success-msg.show { display: flex; }
+
+    /* SOCIAL PROOF */
+    .social-proof {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 36px;
+    }
+
+    .avatars { display: flex; }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      margin-left: -8px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .avatar:first-child { margin-left: 0; background: #0EA5E9; }
+    .avatar:nth-child(2) { background: #8B5CF6; }
+    .avatar:nth-child(3) { background: #F59E0B; }
+    .avatar:nth-child(4) { background: #EF4444; }
+
+    .proof-text {
+      font-size: 13px;
+      color: var(--gray);
+      font-weight: 500;
+    }
+
+    .proof-text strong { color: var(--white); }
+
+    /* DIVIDER */
+    .divider {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* FEATURES */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      max-width: 680px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .feature {
+      padding: 36px 28px;
+      border-right: 1px solid var(--border);
+    }
+
+    .feature:last-child { border-right: none; }
+
+    .feature-icon {
+      width: 38px;
+      height: 38px;
+      background: rgba(14,165,233,0.08);
+      border: 1px solid rgba(14,165,233,0.15);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .feature-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--blue);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .feature h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+
+    .feature p {
+      font-size: 13px;
+      color: var(--gray);
+      line-height: 1.55;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+      color: var(--gray-dim);
+      border-top: 1px solid var(--border);
+    }
+
+    /* MOBILE */
+    @media (max-width: 600px) {
+      nav { padding: 16px 20px; }
+      .hero { padding: 70px 20px 50px; }
+      .features { grid-template-columns: 1fr; }
+      .feature { border-right: none; border-bottom: 1px solid var(--border); padding: 24px 20px; }
+      .feature:last-child { border-bottom: none; }
+      .email-form { flex-direction: column; padding: 10px; gap: 8px; }
+      .email-form input { padding: 10px; }
+      .email-form button { width: 100%; padding: 14px; }
+      h1 { letter-spacing: -1.5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="/" class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="white" stroke-width="2.5"/>
+          <line x1="16.5" y1="16.5" x2="22" y2="22" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="logo-text">NicheSpy</span>
+    </a>
+    <span class="nav-badge">Early Access — Free to Join</span>
+  </nav>
+
+  <section class="hero">
+    <div class="eyebrow">
+      <span class="eyebrow-dot"></span>
+      Now accepting waitlist
+    </div>
+
+    <h1>Spy on your YouTube<br /><span>competitors</span><br />in 60 seconds.</h1>
+
+    <p class="subtitle">
+      Find every competitor in your niche, see which videos are blowing up,
+      and get alerted the moment something goes viral.
+    </p>
+
+    <div class="form-wrap">
+      <form class="email-form" id="waitlistForm" onsubmit="handleSubmit(event)">
+        <input
+          type="email"
+          id="emailInput"
+          placeholder="Enter your email address"
+          required
+          autocomplete="email"
+        />
+        <button type="submit" id="submitBtn">Join Waitlist</button>
+      </form>
+
+      <div class="success-msg" id="successMsg">
+        <svg width="20" height="20" fill="none" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        You're on the list! We'll email you when NicheSpy launches.
+      </div>
+      <p id="errorMsg" style="display:none;color:#F87171;font-size:13px;margin-top:10px;">Something went wrong. Please try again.</p>
+
+      <p class="form-note">Free to join &nbsp;·&nbsp; No credit card required &nbsp;·&nbsp; Early access perks</p>
+    </div>
+
+    <div class="social-proof">
+      <div class="avatars">
+        <div class="avatar">Y</div>
+        <div class="avatar">C</div>
+        <div class="avatar">M</div>
+        <div class="avatar">+</div>
+      </div>
+      <span class="proof-text"><strong id="waitlistCount">247</strong> creators already on the waitlist</span>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <div class="features">
+    <div class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <h3>Competitor Finder</h3>
+      <p>Type your niche and instantly see every competitor channel with their full stats.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      </div>
+      <h3>Outlier Detector</h3>
+      <p>Automatically finds videos that blew up way above a channel's average views.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+      <h3>Viral Alerts</h3>
+      <p>Get notified the moment a competitor posts something gaining serious traction.</p>
+    </div>
+  </div>
+
+  <footer>
+    © 2026 NicheSpy — Built by a YouTuber, for YouTubers.
+  </footer>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDLxe4w7Tf1Y1TdRVM_JTtSPbnjhfi1dR4",
+      authDomain: "waitlist-for-nichespy.firebaseapp.com",
+      projectId: "waitlist-for-nichespy",
+      storageBucket: "waitlist-for-nichespy.firebasestorage.app",
+      messagingSenderId: "377269725115",
+      appId: "1:377269725115:web:8e0de8890c430d2183869e",
+      measurementId: "G-GT800L35S3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Counter animation
+    const countEl = document.getElementById('waitlistCount');
+    const STORAGE_KEY = 'nichespy_count';
+    let count = parseInt(localStorage.getItem(STORAGE_KEY) || 100);
+    countEl.textContent = count.toLocaleString();
+
+    function animateBump(newCount) {
+      countEl.style.display = 'inline-block';
+      countEl.style.transition = 'all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)';
+      countEl.style.transform = 'translateY(-8px) scale(1.25)';
+      countEl.style.color = '#0EA5E9';
+      countEl.style.textShadow = '0 0 12px rgba(14,165,233,0.8)';
+      setTimeout(() => {
+        countEl.textContent = newCount.toLocaleString();
+        countEl.style.transform = 'translateY(0) scale(1)';
+        setTimeout(() => {
+          countEl.style.color = '';
+          countEl.style.textShadow = '';
+        }, 400);
+      }, 200);
+    }
+
+    function bump() {
+      const add = Math.floor(Math.random() * 12) + 1;
+      count += add;
+      localStorage.setItem(STORAGE_KEY, count);
+      animateBump(count);
+      const nextDelay = Math.floor(Math.random() * 2000) + 600;
+      setTimeout(bump, nextDelay);
+    }
+
+    setTimeout(bump, 1500);
+
+    // Form submission — saves to Firestore
+    window.handleSubmit = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('emailInput').value.trim();
+      const btn = document.getElementById('submitBtn');
+      const form = document.getElementById('waitlistForm');
+      const success = document.getElementById('successMsg');
+      const errorMsg = document.getElementById('errorMsg');
+
+      btn.textContent = 'Joining...';
+      btn.disabled = true;
+      if (errorMsg) errorMsg.style.display = 'none';
+
+      try {
+        await addDoc(collection(db, 'waitlist'), {
+          email: email,
+          joinedAt: serverTimestamp(),
+          source: document.referrer || 'direct'
+        });
+
+        form.style.display = 'none';
+        success.classList.add('show');
+        count += Math.floor(Math.random() * 5) + 3;
+        localStorage.setItem(STORAGE_KEY, count);
+        animateBump(count);
+
+      } catch (err) {
+        console.error('Error saving email:', err);
+        btn.textContent = 'Join Waitlist';
+        btn.disabled = false;
+        if (errorMsg) {
+          errorMsg.style.display = 'block';
+        } else {
+          alert('Something went wrong. Please try again.');
+        }
+      }
+    }
+  </script>
+
+</body>
+</html>
